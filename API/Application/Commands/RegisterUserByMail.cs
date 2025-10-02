@@ -4,6 +4,7 @@ using API.Infrastructure;
 
 namespace API.Application.Commands;
 
+// Command that *creates* a user and returns the created entity.
 public record RegisterUserByMailCommand(Guid Id, string Name, string Email) : ICommand<User>;
 
 public class RegisterUserByMailCommandHandler(AppDbContext dbContext) : ICommandHandler<RegisterUserByMailCommand, User>

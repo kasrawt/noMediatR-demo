@@ -15,7 +15,7 @@ public class DeleteUserCommandHandler(AppDbContext dbContext) : ICommandHandler<
         if (existingUser is { })
         {
             dbContext.Remove(existingUser);
-            await dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
+            await dbContext.CommitChangesAsync(ct).ConfigureAwait(false);
         }
     }
 }

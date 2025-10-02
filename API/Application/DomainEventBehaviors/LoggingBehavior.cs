@@ -2,6 +2,8 @@
 
 namespace API.Application.DomainEventBehaviors;
 
+// Simple pipeline behavior that logs before and after the event handler runs.
+// MUST call/await `next()` to continue the pipeline.
 public class LoggingBehavior<TEvent> : IDomainEventHandlerBehavior<TEvent>
 {
     private readonly ILogger<LoggingBehavior<TEvent>> _logger;
@@ -18,12 +20,14 @@ public class LoggingBehavior<TEvent> : IDomainEventHandlerBehavior<TEvent>
 
         try
         {
+            // IMPORTANT: invoke the rest of the pipeline + actual handler
             await next().ConfigureAwait(false);
 
             _logger.LogInformation("Domain event {EventName} handled successfully", eventName);
         }
         catch (Exception ex)
         {
+            // Log and rethrow so the transaction can roll back if needed
             _logger.LogError(ex, "Domain event {EventName} failed: {@Event}", eventName, @event);
             throw;
         }

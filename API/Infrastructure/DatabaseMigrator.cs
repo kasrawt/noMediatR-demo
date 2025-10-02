@@ -9,6 +9,12 @@ public sealed class DatabaseMigrator(IServiceScopeFactory scopeFactory, ILogger<
 
         try
         {
+            // NOTE: In real projects, prefer applying EF Core migrations:
+            // await dbContext.Database.MigrateAsync(ct);
+            //
+            // EnsureCreatedAsync is mainly for demos/tests; it creates the schema directly
+            // from the model and bypasses the migration history, which prevents evolving
+            // the schema with future migrations on relational providers.
             await dbContext.Database.EnsureCreatedAsync(ct);
         }
         catch (Exception ex)

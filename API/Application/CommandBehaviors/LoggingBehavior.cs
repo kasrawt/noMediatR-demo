@@ -16,6 +16,7 @@ public class LoggingBehavior<TCommand, TResult> : ICommandHandlerBehavior<TComma
 
         try
         {
+            // MUST call/await next() to reach the handler
             var result = await next().ConfigureAwait(false);
 
             _logger.LogInformation("Command {CommandName} handled successfully with result: {@Result}", commandName, result);
@@ -26,6 +27,7 @@ public class LoggingBehavior<TCommand, TResult> : ICommandHandlerBehavior<TComma
             _logger.LogError(ex, "Command {CommandName} failed: {@Command}", commandName, command);
             throw;
         }
+        // NOTE: avoid logging secrets/PII in {Command}/{Result} if commands contain sensitive data.
     }
 }
 
@@ -45,6 +47,7 @@ public class LoggingBehavior<TCommand> : ICommandHandlerBehavior<TCommand>
 
         try
         {
+            // MUST call/await to continue the pipeline
             await next().ConfigureAwait(false);
 
             _logger.LogInformation("Command {CommandName} handled successfully", commandName);
